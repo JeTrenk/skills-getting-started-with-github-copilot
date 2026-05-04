@@ -25,8 +25,25 @@ document.addEventListener("DOMContentLoaded", () => {
           <p>${details.description}</p>
           <p><strong>Schedule:</strong> ${details.schedule}</p>
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
+          <p style="margin-top: 12px; margin-bottom: 8px;"><strong style="color: #1a237e;">Participants (${details.participants.length}/${details.max_participants}):</strong></p>
         `;
 
+        // Create and append participants list
+        const participantsList = document.createElement("ul");
+        if (details.participants.length > 0) {
+          details.participants.forEach(participant => {
+            const listItem = document.createElement("li");
+            listItem.textContent = participant;
+            participantsList.appendChild(listItem);
+          });
+        } else {
+          const listItem = document.createElement("li");
+          listItem.classList.add("no-participants");
+          listItem.textContent = "No participants yet";
+          participantsList.appendChild(listItem);
+        }
+
+        activityCard.appendChild(participantsList);
         activitiesList.appendChild(activityCard);
 
         // Add option to select dropdown
