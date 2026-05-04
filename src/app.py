@@ -20,7 +20,32 @@ app.mount("/static", StaticFiles(directory=os.path.join(Path(__file__).parent,
           "static")), name="static")
 
 # In-memory activity database
+
 activities = {
+    "Basketball Team": {
+    "description": "Play basketball and learn team strategies",
+    "schedule": "Tuesdays and Thursdays, 4:00 PM - 5:30 PM",
+    "max_participants": 15,
+    "participants": []
+},
+"Soccer Club": {
+    "description": "Practice soccer skills and play matches",
+    "schedule": "Wednesdays and Fridays, 3:00 PM - 4:30 PM",
+    "max_participants": 20,
+    "participants": []
+},
+"Art Club": {
+    "description": "Explore various art forms and create projects",
+    "schedule": "Mondays, 3:00 PM - 4:30 PM",
+    "max_participants": 10,
+    "participants": []
+},
+"Drama Club": {
+    "description": "Act in plays and learn theater skills",
+    "schedule": "Tuesdays, 4:00 PM - 5:30 PM",
+    "max_participants": 15,
+    "participants": []
+},
     "Chess Club": {
         "description": "Learn strategies and compete in chess tournaments",
         "schedule": "Fridays, 3:30 PM - 5:00 PM",
@@ -63,5 +88,25 @@ def signup_for_activity(activity_name: str, email: str):
     activity = activities[activity_name]
 
     # Add student
+    # Validate student is not already signed up
+    if email in activity["participants"]:
+        raise HTTPException(status_code=400, detail="Student already signed up for this activity")
     activity["participants"].append(email)
     return {"message": f"Signed up {email} for {activity_name}"}
+
+
+@app.post("/activities/{activity_name}/unregister")
+def unregister_from_activity(activity_name: str, email: str):
+    """Unregister a student from an activity"""
+    # Validate activity exists
+    if activity_name not in activities:
+        raise HTTPException(status_code=404, detail="Activity not found")
+
+    # Get the specific activity
+    activity = activities[activity_name]
+
+    # Remove student
+    if email not in activity["participants"]:
+        raise HTTPException(status_code=400, detail="Student is not signed up for this activity")
+    activity["participants"].remove(email)
+    return {"message": f"Unregistered {email} from {activity_name}"}
